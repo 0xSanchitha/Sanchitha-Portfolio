@@ -1,0 +1,22 @@
+:root {
+  --fjord-midnight: #0F1526;
+  --fjord-deep-navy: #122A43;
+  --fjord-ocean-blue: #034563;
+  --fjord-deep-teal: #056278;
+  --fjord-sea-teal: #26909C;
+  --fjord-seafoam: #87BFBC;
+  --fjord-mist: #D8EBE6;
+  --fjord-white: #FFFFFF;
+}
+
+@theme {
+  --color-ocean-blue: #034563;
+  --color-seafoam: #87BFBC;
+  --font-display: 'Poppins', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-sans: 'Inter', sans-serif;
+}
+
+body {
+  background: var(--fjord-midnight);
+}

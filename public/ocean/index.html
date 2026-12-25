@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Binary Voyage</title>
+<meta name="claude:search" content="An animated seascape made of the digits 0 and 1 in teal on white. A sailboat rides rolling waves, a lighthouse beam sweeps and birds fly past clouds.">
+<style>
+  :root { color-scheme: light; }
+  html, body { margin:0; background:#fff; overflow:hidden; }
+  /* cover = fill the screen, keeping the bottom and the boat in view */
+  canvas { display:block; width:100vw; height:100vh; object-fit:cover; object-position:72% 100%; }
+</style>
+</head>
+<body>
+<canvas id="scene" width="1672" height="941" role="img" aria-label="Binary sailboat, waves, lighthouse, clouds and birds, with a whale swimming below"></canvas>
+<script>
+// MAPS tells the code where to type each digit. No pictures are used.
+// In each row: space = nothing, 1 = very faint digit, 9 = strong dark digit.
+const MAPS = {
+ "clouds": {
+  "x": 0,
+  "y": 0,
+  "w": 8,
+  "h": 11,
+  "rows": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "1",
+   "1 1 1                                                                                                          1",
+   "1 1 1  1 1                                                                                                  2 11111",
+   "1 1 1  1 1  1                                                                                               2  21   11                                                                                       12 1",
+   "1 1 1  1 1  1  1                                                                                        11  1  1   111 1  1                                                                                1  2 1",
+   "1 1 2 11 1 111 1   1                                                                                     11 1  1 11 11 1  1                                                                              1 212212",
+   "1 1 1  1 1   1 1                                                                                    1111 1  1  1    11 1  1                                                                              1 1  1 1",
+   "1 1 1  1 2 112 2 111111 1                                                                        1 1     11 1                                                                                        1 111 2111 2",
+   "    1 11 1            1 1 1 11                                                                   1  1 11 1                                                                                           1 1 111  2 1",
+   "               111      1 1  1 1 11                                                            1                                                                                                     1 11  11 1",
+   "                            11 1 1  1                                                                                                                                                         112 2111112 2 1 1 1",
+   "                                                                                                                                                                                            2 1 1    1  1     1",
+   "                                                                                                                                                                                            1 112 1111 11",
+   "                                                                                                                                                                                           11   1 1 1",
+   "                                                                                                                                                                                         1111 1 1",
+   "                                                                                                                                                                                  1",
+   ""
+  ]
+ },
+ "land": {
+  "x": 0,
+  "y": 308,
+  "w": 8,
+  "h": 11,
+  "rows": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "                                                                                                                                         1",
+   "",
+   "                                                                                                                                   2 11 1                                                                    1414",
+   "                                                                                                                                   1 11                                                                     15635",
+   "                                                                                                                                   1                                                                     21524645",
+   "                                                                                                                             1 11111 11                                    111 1              4 131 11 2156764675",
+   "                                                                                                                                                                                  111       327277748757284655823",
+   "                                                                                                                                                                             1             4526155125416161251612",
+   "                                                                                                                                                                      1  1                16337155516617466753876",
+   "                                                                                                                                                                   1                   23425546142214215373642743",
+   "                                                                                                                                                                                      142213215322226676462551432",
+   "                                                                                                            1  1                                                                1 311334244533421 316363172744826",
+   "                                                                                                        111 11111                                                              1334224251322212 36626374172621513",
+   "                                                                                                            1         1                                                      1 12131132111121  121415154142642524",
+   "                                                                                               1 1    1  1  1  1                                                            12213131211221    4645625154143541524",
+   "                                                                                                                                                                         2111111111 111    44351223141523314211 1",
+   "                                                                                                                                                                         1        1      323213132313 41221   111",
+   "                                                                                                                                                                                     11111 11 1211  112    11 111",
+   "                                                                                                                                                                                         1    1     1         1"
+  ]
+ },
+ "tower": {
+  "x": 1522,
+  "y": 372,
+  "w": 5,
+  "h": 7,
+  "rows": [
+   "",
+   "        1",
+   "        96",
+   "       6999",
+   "      18998",
+   "     2 5 36",
+   "      599997",
+   "     1999999",
+   "      299991",
+   "       6999",
+   "       69993",
+   "      228984",
+   "      989996",
+   "      166999",
+   "      199999",
+   "      878979",
+   "       99999",
+   "      899999",
+   "      699999",
+   "     52799888",
+   "     327898982",
+   "     758899993",
+   "     638798884 2",
+   "    182858358478"
+  ]
+ },
+ "boat": {
+  "x": 1034,
+  "y": 330,
+  "w": 6,
+  "h": 8,
+  "rows": [
+   "",
+   "                      8",
+   "                      7",
+   "                      8",
+   "                     28",
+   "                     79",
+   "                    1291",
+   "                    729 4",
+   "                    619 1",
+   "                   8969  5",
+   "                  18849  55",
+   "                  15518  251",
+   "                 1798694 397",
+   "                 7687193  677",
+   "                 5786292  6164",
+   "                788973981 3975",
+   "                694672991 27499",
+   "               2284833991 184971",
+   "               7887878791  91884",
+   "            1 68683843791  9 9987",
+   "            1 52383962691  9196691",
+   "              75381924891  2163391",
+   "          1 179879596989   92878969",
+   "              5238192329    3517919",
+   "         1 18 8989294789 1  88779898",
+   "            919789593699 1  954892934",
+   "           5727628595799 1  75489 949",
+   "         1 693786969499911  8689959698",
+   "          3691747869498911  1825728279",
+   "          7191516737348851  17379395999",
+   "         58291956779589881  38149384869",
+   "         78795966739 7849   182891828797",
+   "         4725172997945999   1727526397933",
+   "        39998894792979949 1  9599193879982",
+   "        98776692991939939 1 49299397959569",
+   "       726492764896978929 1 172864916586973",
+   "       889998896694949919   283976939399968",
+   "       814171451282932819  13718852551328161",
+   "      8888689695996999989  15792999958989989",
+   "     45718492695592954819   6687935845449479",
+   "     81938495675777987919   54996796999798886",
+   "    781978986799898988919   999993727164784979",
+   "   4471613 3313223 1    9    9999        1 95952",
+   "   3       515676999878991 6999999899999891326",
+   " 998896999799433 3  11  91 199997 2       13",
+   "    11         11649899996 9999993      112",
+   "      211     99998999999999999999 2   411",
+   "       1  1 17199999999999997994999999996",
+   "        6144 929998999998969999999999999",
+   "      2 76966936678979999999999999999992",
+   "       78998979999999999999999999999999",
+   "       5999999999999899999999999999999111",
+   "        189896999989999999999999999993",
+   "         9989999999999999999999999998"
+  ]
+ },
+ "sea": {
+  "x": 0,
+  "y": 650,
+  "w": 8,
+  "h": 11,
+  "rows": [
+   "",
+   "                                                                                                                                                                                         1111 1 111 1 1 11    111",
+   "                                                                                                                                                                                     11222 11 121111212    11 111",
+   "1 1                                                                                 11111212                                             112111111                                 1121112 1212122212     121 211",
+   "1 1 1                                                                           1 11111111 211 1                                     1 11 22 11111 1                            1 22111111122 2 1      1111 1 211",
+   "    111 11                                                                  11111111111111111111111111      1 11111 1111          111111111111111111111111 1     11111    1 11112111111111111 11    111111111 111",
+   "                                                                                                                                                                             1",
+   "             1 2 111212 333333111 1111111111111111111111  11111112222213121111111 1                      11232221                 1111                        12122111          1111111 11 12223334323121111  1",
+   "312343423431232313233232312223223122         1   111 112221122111211111  11 11        11111    31243544444222  2212221   111 12 111     1 11 111    15124525241311211213111 11111       12111133224234233336 24 3",
+   "4141423323312111 1      12212222323433241212122211211     1 11      224735677654655335 2 5 543553312233333345433212212221111      6456715243 5 42553351225152315345211 1122111     348766714    11111111223433323",
+   "2 313 1212121114 4174493722   111 1112 2 11111               1 514555445122 2314646466446746635533342312111 1112211112 1        142523746456667756543435441311 1 12112 1       1345344333424335221   112 1111 2 2",
+   "1 11211  115573949698798897495 1     1 1 1 1 1 2       2 11113 212211123124345156353332412122 432 1  11111111111111 1  1 111          11456473675899989999979 1           1 2422213123212312214 2223111211111 112",
+   "  116 944898997989292291372899987721221333231424243142121   21 1 1111 11    11 11          1   62465553  1111111111112111111    1123256173749899799998999999978665323       1  111    1    512825947 68  411  1 1",
+   "7849969285763519142911813741222271656      1 1 1 1111 11111 1213 2313 1            43657865664761454516444333                           2372757757666799999331111 1133665654533542422147498974988969779628 68 927",
+   "517171222247585819692296789787819579986928     1      111 2123 313323221121 1  824633282382721131343525666337673      1 11122333332221     15887788922473784724132222221111 11     928996999789779388699694893817",
+   "7191878818265535161711611112433161776776383767 6 2             1        416189497999999899398899 6   1111 1111426537 2             44678778764444435689999978664523            7687989952836637249159273281994978",
+   "61716435151151235718266476744542716112 61628191746757127114 3       37868992983958655687491988898869121123333133 2 2 34533               15265666757129888931    1111121   5 889947533958988788869468577281411313",
+   "4 416 2516 45 33 213     12125416 556645 515 5 5 5 55317132121 45298898361527529256562641917144619196799 2  212 1112 2 3 133233 3           42533444123434523111111    6 9199933832612744847323617118162381736735",
+   "4 5 5345 5 34 2124 6 453411            2 2 3 5 5122221     1 937818121226171641824467264661775256728887789671   1221121111    214 423132313   14 7556 3322313 1     6728293418457665878446252656275171753516112 1",
+   "2 2 2  2 41 311413 5  22313332323 4344 4 4 1 1        23577717 11 31111111112 1412112 2 361553734515221516447756 5    111111 11 1 1        689585997968959 4  125466552515241712611121131514211415114 3 12122 413",
+   "2 2 1  1 2  2  2 1 21        1  2 3 12 2 2 1 1   323634431 1 4133 2 35 5 5515646 4212 1 1111  413534455636314145 7255 1      1  1      477999759888573943939898 2 312144442436334453431444333323132 4 3 11   4334",
+   "1 1 1  2 1  2  1 2 11  11 1                212 5 4313  11112 3  2 4334 4 32 3 16 5444 5424    1 11 1 12313434133153331434433122     1977989272777517848439383776557 1 1  11 11122 3 2 2211 1111111     1 345 55 1",
+   "1 1 11 2 1111 11 1 1    1 1     1 1 12 3 31221 2   11      1 3 33 2 1  1 11 2  2      3 231333 2     1 1 1  1 11 1  1 1    1    51817761515161511215127227175663756177 6     1 11 1 1 11   1         4 34241  2",
+   "1 1    1 1  1                                  2 1 111 12122 2  1 1 1111 11 11 2 11 2 1  1 112 322232213 2                  14546171221 5 315 423314142125123131314144163543412                 2333 3 1  11  2",
+   "                                  1 11 1 1111 11 11111 11    1  1 1                      1          111112112 121     21233414212 4 32313 222 2 12122112221121113 21211111123231213 1    1 2222222 1 1 11 111 2",
+   "                                  1    1 1                                                                     111212121 2 1 1111 1 2 1 1 1 1 1111 1 11 111 111 111 11111 1 1       112211 11        1    1   1"
+  ]
+ }
+};
+
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d');
+
+const BASE_W = 1672, BASE_H = 941;
+const FPS = 24;
+const FRAME_MS = 1000 / FPS;
+const MIN_RENDER_SCALE = 0.5;
+
+const motionQuery = typeof matchMedia === 'function'
+  ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+let reducedMotion = !!(motionQuery && motionQuery.matches);
+
+// One precomputed colour string per strength level (1..9) instead of creating
+// template strings for every digit on every frame.
+const COLORS = new Array(10);
+for (let level = 0; level <= 9; level++) {
+  const shade = level > 7 ? '4,72,94' : level > 4 ? '12,112,132' : '55,160,175';
+  COLORS[level] = `rgba(${shade},${Math.min(1, 0.18 + level * 0.1)})`;
+}
+
+// Turn each text map into precomputed digit records (position, level, 0/1 value).
+function buildDigits(name) {
+  const m = MAPS[name];
+  const digits = [];
+  for (let row = 0; row < m.rows.length; row++) {
+    const line = m.rows[row];
+    for (let col = 0; col < line.length; col++) {
+      const ch = line[col];
+      if (ch === ' ') continue;
+      digits.push({
+        x: m.x + (col + 0.5) * m.w,
+        y: m.y + (row + 0.5) * m.h,
+        level: +ch,
+        value: Math.sin(col * 12.9 + row * 78.2) > 0 ? '1' : '0'
+      });
+    }
+  }
+  return { font: `bold ${m.h * 1.2}px monospace`, digits: digits };
+}
+
+const CLOUD_DATA = buildDigits('clouds');
+const LAND_DATA = buildDigits('land');
+const TOWER_DATA = buildDigits('tower');
+const BOAT_DATA = buildDigits('boat');
+
+function paintDigits(c, data) {
+  c.font = data.font;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  const digits = data.digits;
+  for (let i = 0; i < digits.length; i++) {
+    const d = digits[i];
+    c.fillStyle = COLORS[d.level];
+    c.fillText(d.value, d.x, d.y);
+  }
+}
+
+// ---- Ocean: precompute per-row wave constants and group digits by colour ----
+// Every digit in a row shares the same base y, so the horizontal sway and the
+// swell constants are per-row. Digits are bucketed by strength (colour) within
+// each row so fillStyle changes ~150 times per frame instead of 2928 times.
+// Digits within one row never overlap horizontally (spaced by >= 8px), so the
+// visual result is identical to the original row-by-row order.
+function buildSea() {
+  const m = MAPS.sea;
+  const rows = [];
+  for (let row = 0; row < m.rows.length; row++) {
+    const line = m.rows[row];
+    const y = m.y + (row + 0.5) * m.h;
+    const near = Math.max(0, Math.min(1, (y - 660) / 260));
+    const amp = 4 + near * 18;
+    const w1 = 1.2 + near;
+    const shift1 = near * 4;
+    const shift2 = near * 7;
+    const buckets = new Array(10);
+    for (let col = 0; col < line.length; col++) {
+      const ch = line[col];
+      if (ch === ' ') continue;
+      const level = +ch;
+      const x = m.x + (col + 0.5) * m.w;
+      const value = Math.sin(col * 12.9 + row * 78.2) > 0 ? '1' : '0';
+      let bucket = buckets[level];
+      if (!bucket) {
+        bucket = { level: level, x: [], a1: [], a2: [], value: [] };
+        buckets[level] = bucket;
+      }
+      bucket.x.push(x);
+      bucket.a1.push(x * 0.012 + shift1);
+      bucket.a2.push(x * 0.027 + shift2);
+      bucket.value.push(value);
+    }
+    const active = [];
+    for (let level = 1; level <= 9; level++) {
+      const b = buckets[level];
+      if (!b) continue;
+      b.x = Float64Array.from(b.x);
+      b.a1 = Float64Array.from(b.a1);
+      b.a2 = Float64Array.from(b.a2);
+      active.push(b);
+    }
+    if (active.length) rows.push({ y: y, dxPhase: y * 0.05, amp: amp, w1: w1, buckets: active });
+  }
+  return { font: `bold ${m.h * 1.2}px monospace`, rows: rows };
+}
+const SEA = buildSea();
+
+// ---- Birds: precompute wing geometry so the loop only does trig + fillText ----
+const BIRD_FONT = 'bold 9px monospace';
+const BIRD_SPEC = [[655, 210, 22, 0.9], [1079, 262, 30, 1], [1239, 180, 36, 1.3], [1354, 277, 26, 1]];
+const BIRDS = [];
+for (let i = 0; i < BIRD_SPEC.length; i++) {
+  const x = BIRD_SPEC[i][0], y = BIRD_SPEC[i][1], speed = BIRD_SPEC[i][2], size = BIRD_SPEC[i][3];
+  const offsets = [];
+  for (let k = -5; k <= 5; k++) {
+    const far = Math.abs(k) / 5;
+    offsets.push({
+      dx: k * 4.5 * size,
+      wave: -Math.sin(far * Math.PI) * 5,
+      far: far,
+      bit: k % 2 ? '0' : '1'
+    });
+  }
+  BIRDS.push({ x: x, y: y, speed: speed, size: size, i: i, offsets: offsets });
+}
+
+// ---- Boat swell constants (y = 770) precomputed once ----
+const BOAT_PIVOT_X = 1180;
+const BOAT_SWELL_Y = 770;
+const BOAT_NEAR = Math.max(0, Math.min(1, (BOAT_SWELL_Y - 660) / 260));
+const BOAT_AMP = 4 + BOAT_NEAR * 18;
+const BOAT_W1 = 1.2 + BOAT_NEAR;
+
+function swellDescriptor(x) {
+  return { p1: x * 0.012 + BOAT_NEAR * 4, p2: x * 0.027 + BOAT_NEAR * 7 };
+}
+const SWELL_LEFT = swellDescriptor(1080);
+const SWELL_MID = swellDescriptor(1180);
+const SWELL_RIGHT = swellDescriptor(1280);
+
+function swell770(s, t) {
+  return (Math.sin(s.p1 - t * BOAT_W1) + Math.sin(s.p2 - t * 2.2) * 0.3) * BOAT_AMP;
+}
+
+// ---- Cached offscreen layers ----
+const CLOUD_PAD = 40;                    // horizontal room for the +/-30px cloud drift
+const CLOUD_Y0 = 90, CLOUD_H = 240;
+
+// Lighthouse beam: precompute each ring's digits and distance fade once.
+// (It stays as crisp vector fillText while it rotates and changes power.)
+const BEAM_PIVOT_X = 1562, BEAM_PIVOT_Y = 406;
+const BEAM_FONT = 'bold 11px monospace';
+const BEAM_RINGS = [];
+for (let d = 24; d < 380; d += 9) {
+  const ys = [], bits = [];
+  for (let y = -d * 0.13, row = 0; y <= d * 0.13; y += 10, row++) {
+    ys.push(y);
+    bits.push((d + row * 3) % 4 ? '0' : '1');
+  }
+  BEAM_RINGS.push({
+    x: -d,
+    fill: `rgba(30,140,160,${1 - d / 390})`,   // constant per ring; power is globalAlpha
+    ys: ys,
+    bits: bits
+  });
+}
+
+const BOAT_FONT = BOAT_DATA.font;
+const BOAT_DIGITS = BOAT_DATA.digits;
+
+// Boat digits + mast + boom in exact draw order, with precomputed colour
+// strings and bit characters. The boat itself is drawn dynamically (it rocks
+// with the swell), so it stays as fillText for maximum crispness.
+const BOAT_DRAW_X = [], BOAT_DRAW_Y = [], BOAT_DRAW_BIT = [], BOAT_DRAW_FILL = [];
+for (let i = 0; i < BOAT_DIGITS.length; i++) {
+  const d = BOAT_DIGITS[i];
+  BOAT_DRAW_X.push(d.x); BOAT_DRAW_Y.push(d.y);
+  BOAT_DRAW_BIT.push(d.value); BOAT_DRAW_FILL.push(COLORS[d.level]);
+}
+for (let y = 342; y < 700; y += 8) {
+  BOAT_DRAW_X.push(1168 + (y - 342) * 0.06); BOAT_DRAW_Y.push(y);
+  BOAT_DRAW_BIT.push(y % 3 ? '1' : '0'); BOAT_DRAW_FILL.push(COLORS[9]);
+}
+for (let bx = 1045; bx < 1315; bx += 7) {
+  BOAT_DRAW_X.push(bx); BOAT_DRAW_Y.push(686 - (bx - 1045) * 0.04);
+  BOAT_DRAW_BIT.push(bx % 3 ? '0' : '1'); BOAT_DRAW_FILL.push(COLORS[9]);
+}
+const BOAT_DRAW_COUNT = BOAT_DRAW_X.length;
+
+let pixelScaleX = 1, pixelScaleY = 1, renderScale = 1;
+let caches = null;
+
+function makeCanvas(w, h) {
+  if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h);
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  return c;
+}
+
+// An offscreen canvas covering logical rect (x, y, w, h). Its context is set
+// up so drawing code can keep using the original 1672x1400 logical coordinates.
+function createLayer(x, y, w, h, oversample) {
+  const over = oversample || 1;
+  const pw = Math.max(1, Math.round(w * pixelScaleX * over));
+  const ph = Math.max(1, Math.round(h * pixelScaleY * over));
+  const layerCanvas = makeCanvas(pw, ph);
+  const c = layerCanvas.getContext('2d');
+  const kx = pw / w, ky = ph / h;
+  c.setTransform(kx, 0, 0, ky, -x * kx, -y * ky);
+  return { canvas: layerCanvas, ctx: c, x: x, y: y, w: w, h: h };
+}
+
+function buildCaches() {
+  // Opaque background: white + distant land + lighthouse tower (all static).
+  const bg = createLayer(0, 0, BASE_W, BASE_H);
+  bg.ctx.fillStyle = '#fff';
+  bg.ctx.fillRect(0, 0, BASE_W, BASE_H);
+  paintDigits(bg.ctx, LAND_DATA);
+  paintDigits(bg.ctx, TOWER_DATA);
+
+  // Clouds: static artwork cached once; each frame the layer is only shifted
+  // horizontally by the same drift offset as before.
+  const cloud = createLayer(-CLOUD_PAD, CLOUD_Y0, BASE_W + CLOUD_PAD * 2, CLOUD_H);
+  paintDigits(cloud.ctx, CLOUD_DATA);
+
+  caches = { bg: bg, cloud: cloud };
+}
+
+// ---- Visible region (used by the whale layer) ----
+const view = { width: BASE_W, left: 0 };
+function fit() {
+  const scale = Math.max(canvas.clientWidth / BASE_W, canvas.clientHeight / BASE_H) || 1;
+  const width = Math.min(BASE_W, canvas.clientWidth / scale || BASE_W);
+  view.width = width;
+  view.left = (BASE_W - width) * 0.72;
+}
+
+// ---- Adaptive resolution ----
+// Render at the resolution the display actually needs, but never above the
+// artwork's native 1672x1400 backing resolution (avoids 2x-3x pixel density
+// on high-DPI screens) and never below half size. Near-native displays keep
+// 1x for maximum crispness; only clearly smaller displays (needing < 70% of
+// native pixels) drop to a lower internal resolution.
+function computeRenderScale() {
+  const cssW = canvas.clientWidth || BASE_W;
+  const cssH = canvas.clientHeight || BASE_H;
+  const displayScale = Math.max(cssW / BASE_W, cssH / BASE_H) || 1;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const needed = displayScale * dpr;
+  if (needed >= 0.7) return 1;
+  return Math.max(MIN_RENDER_SCALE, needed);
+}
+
+function applyResolution() {
+  renderScale = computeRenderScale();
+  const w = Math.max(1, Math.round(BASE_W * renderScale));
+  const h = Math.max(1, Math.round(BASE_H * renderScale));
+  pixelScaleX = w / BASE_W;
+  pixelScaleY = h / BASE_H;
+  if (canvas.width === w && canvas.height === h) return false;
+  canvas.width = w;
+  canvas.height = h;
+  return true;
+}
+
+// ---- Dynamic layers ----
+function drawBirds(t) {
+  ctx.font = BIRD_FONT;
+  ctx.fillStyle = COLORS[8];
+  for (let bi = 0; bi < BIRDS.length; bi++) {
+    const bird = BIRDS[bi];
+    const px = ((bird.x - t * bird.speed + 80) % 1800 + 1800) % 1800 - 80;
+    const py = bird.y + Math.sin(t * 1.2 + bird.i * 2) * 10;
+    const flap = Math.sin(t * 6 + bird.i * 1.7) * 9;
+    const offsets = bird.offsets;
+    const size = bird.size;
+    for (let k = 0; k < offsets.length; k++) {
+      const o = offsets[k];
+      ctx.fillText(o.bit, px + o.dx, py + (o.wave - o.far * flap) * size);
+    }
+  }
+}
+
+function drawSea(t) {
+  ctx.font = SEA.font;
+  const rows = SEA.rows;
+  const tWave2 = t * 2.2;
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r];
+    const dx = Math.sin(row.dxPhase + t) * 3;
+    const tWave1 = t * row.w1;
+    const y = row.y, amp = row.amp;
+    const buckets = row.buckets;
+    for (let bi = 0; bi < buckets.length; bi++) {
+      const bucket = buckets[bi];
+      ctx.fillStyle = COLORS[bucket.level];
+      const xs = bucket.x, a1s = bucket.a1, a2s = bucket.a2, values = bucket.value;
+      for (let i = 0; i < xs.length; i++) {
+        const dy = (Math.sin(a1s[i] - tWave1) + Math.sin(a2s[i] - tWave2) * 0.3) * amp;
+        ctx.fillText(values[i], xs[i] + dx, y + dy);
+      }
+    }
+  }
+}
+
+function drawBeam(t) {
+  ctx.save();
+  ctx.translate(BEAM_PIVOT_X, BEAM_PIVOT_Y);
+  ctx.rotate(Math.sin(t * 0.7) * 0.22);
+  ctx.font = BEAM_FONT;
+  ctx.globalAlpha = 0.6 + 0.3 * Math.cos(t * 0.7);
+  for (let r = 0; r < BEAM_RINGS.length; r++) {
+    const ring = BEAM_RINGS[r];
+    ctx.fillStyle = ring.fill;
+    const ys = ring.ys, bits = ring.bits, x = ring.x;
+    for (let i = 0; i < ys.length; i++) {
+      ctx.fillText(bits[i], x, ys[i]);
+    }
+  }
+  ctx.restore();
+}
+
+function drawBoat(t) {
+  const x = BOAT_PIVOT_X;
+  const y0 = swell770(SWELL_MID, t);
+  const tilt = Math.atan((swell770(SWELL_RIGHT, t) - swell770(SWELL_LEFT, t)) / 200);
+  ctx.save();
+  ctx.translate(x, 755 + y0);
+  ctx.rotate(tilt * 0.8);
+  ctx.translate(-x, -755);
+  ctx.font = BOAT_FONT;
+  let currentFill = '';
+  for (let i = 0; i < BOAT_DRAW_COUNT; i++) {
+    const fill = BOAT_DRAW_FILL[i];
+    if (fill !== currentFill) { currentFill = fill; ctx.fillStyle = fill; }
+    ctx.fillText(BOAT_DRAW_BIT[i], BOAT_DRAW_X[i], BOAT_DRAW_Y[i]);
+  }
+  ctx.restore();
+}
+
+function renderScene(t) {
+  // Opaque background cache (white + land + tower), copied 1:1 in device pixels.
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.drawImage(caches.bg.canvas, 0, 0);
+
+  // From here on work in the original 1672x1400 logical coordinate system.
+  ctx.setTransform(pixelScaleX, 0, 0, pixelScaleY, 0, 0);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // Cached clouds, shifted by the same slow drift as the original.
+  const drift = Math.sin(t * 0.15) * 30;
+  const cloud = caches.cloud;
+  ctx.drawImage(cloud.canvas, cloud.x + drift, cloud.y, cloud.w, cloud.h);
+
+  // Lighthouse beam: rotated and faded directly (crisp glyphs while rotating).
+  drawBeam(t);
+
+  drawBirds(t);
+  drawSea(t);
+  drawBoat(t);
+
+  // The original whale pass clears the underwater band to white after the
+  // scene is drawn; swell can push the lowest wave digits past y = 941, so
+  // keep the same clear before drawing the whale.
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 941, BASE_W, BASE_H - 941);
+  ctx.globalAlpha = 1;
+}
+
+// ---- Animation loop: 24 FPS, timestamp throttled, visibility aware ----
+let rafId = 0;
+let lastFrame = -Infinity;
+
+function frame(now) {
+  rafId = 0;
+  if (reducedMotion || document.hidden) return;
+  const elapsed = now - lastFrame;
+  if (elapsed >= FRAME_MS) {
+    // Keep the frame cadence anchored to the timestamp grid rather than
+    // drifting by however long each individual render took.
+    lastFrame = now - (elapsed % FRAME_MS);
+    renderScene(now / 1000);
+  }
+  if (!reducedMotion && !document.hidden) rafId = requestAnimationFrame(frame);
+}
+
+function startLoop() {
+  if (rafId || reducedMotion || document.hidden) return;
+  lastFrame = performance.now() - FRAME_MS;   // render the first frame immediately
+  rafId = requestAnimationFrame(frame);
+}
+
+function stopLoop() {
+  if (rafId) {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+}
+
+function handleResize() {
+  fit();
+  const resolutionChanged = applyResolution();
+  if (resolutionChanged) buildCaches();
+  if (reducedMotion) {
+    renderScene(0);
+  } else if (!document.hidden && !rafId) {
+    startLoop();
+  }
+}
+
+fit();
+applyResolution();
+buildCaches();
+renderScene(0);
+
+if (motionQuery) {
+  const onMotionChange = (e) => {
+    reducedMotion = e.matches;
+    if (reducedMotion) {
+      stopLoop();
+      renderScene(0);                  // show the static artwork
+    } else if (!document.hidden) {
+      startLoop();
+    }
+  };
+  if (motionQuery.addEventListener) motionQuery.addEventListener('change', onMotionChange);
+  else if (motionQuery.addListener) motionQuery.addListener(onMotionChange);
+}
+
+addEventListener('resize', handleResize, { passive: true });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopLoop();
+  else if (!reducedMotion) startLoop();
+});
+addEventListener('pagehide', stopLoop);
+
+if (!reducedMotion && !document.hidden) startLoop();
+
+</script>
+</body>
+</html>
