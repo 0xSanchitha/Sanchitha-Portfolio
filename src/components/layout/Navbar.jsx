@@ -135,12 +135,14 @@ const Navbar = () => {
       onKeyDown={(e) => e.key === 'Escape' && close()}
     >
       <nav aria-label="Main" className="glass mx-auto max-w-[980px] rounded-[30px] text-white">
-        <div className="flex h-[60px] items-center justify-between gap-3 px-10 min-[834px]:px-20">
+        <div className="flex h-[60px] items-center justify-between gap-3 px-4 min-[834px]:px-8">
           <Link
             to="/"
             onClick={close}
-            className="bebas-neue-regular text-[25px] tracking-wide text-(--fjord-ocean-blue)"
+            className="bebas-neue-regular flex items-center gap-2 whitespace-nowrap text-[19px] min-[420px]:text-[25px] tracking-wide text-(--fjord-ocean-blue)"
           >
+            {/* the logo file has empty space around it, so it is scaled up a little */}
+            <img src="/images/logo.ico" alt="" width="44" height="44" className="size-11 scale-125" />
             Sanchitha Maduranga
           </Link>
 
@@ -169,7 +171,7 @@ const Navbar = () => {
             onClick={() => setOpen(!open)}
             aria-expanded={open}
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className="grid size-11 place-items-center rounded-full active:scale-95 min-[834px]:hidden"
+            className="grid size-11 shrink-0 place-items-center rounded-full text-(--fjord-deep-navy) active:scale-95 min-[834px]:hidden"
           >
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>

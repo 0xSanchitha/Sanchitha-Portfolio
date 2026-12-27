@@ -38,8 +38,6 @@ body {
 /* Clean white header with a subtle, professional shadow */
 .glass {
   background: rgb(255 255 255 / 0.97);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  backdrop-filter: blur(12px) saturate(140%);
   border: 1px solid rgb(18 42 67 / 0.08);
   box-shadow:
     0 2px 6px rgb(15 21 38 / 0.04),
@@ -102,3 +100,10 @@ body {
   font-weight: 400;
   font-style: normal;
 }
+/* ---------- Home page motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .bob { animation: bob 1.8s ease-in-out infinite; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes bob { 50% { transform: translateY(4px); } }
