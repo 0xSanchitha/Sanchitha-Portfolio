@@ -685,6 +685,94 @@ function drawStorm(now) {
   }
 }
 
+// ================= STORM INTRO =================
+// On page load every 0 and 1 blows in from the top left and settles into place.
+const STORM_SECONDS = 3.6;   // bigger = slower storm
+
+// Play once per visit (not again when you come back from another page)
+let storm = !reducedMotion && !window.parent.__stormPlayed ? { start: null } : null;
+
+// A "random" number from 0 to 1 that is always the same for the same input
+const rand = (n) => Math.abs(Math.sin(n * 127.1) * 43758.5453) % 1;
+
+// Lists where every digit of the scene belongs at time t (same maths as the drawing code)
+function eachDigit(t, put) {
+  for (const data of [LAND_DATA, TOWER_DATA]) {
+    for (const d of data.digits) put(d.x, d.y, d.value, COLORS[d.level], data.font);
+  }
+  const drift = Math.sin(t * 0.15) * 30;
+  for (const d of CLOUD_DATA.digits) put(d.x + drift, d.y, d.value, COLORS[d.level], CLOUD_DATA.font);
+
+  const angle = Math.sin(t * 0.7) * 0.22, cos = Math.cos(angle), sin = Math.sin(angle);
+  for (const ring of BEAM_RINGS) {
+    for (let i = 0; i < ring.ys.length; i++) {
+      put(BEAM_PIVOT_X + ring.x * cos - ring.ys[i] * sin,
+          BEAM_PIVOT_Y + ring.x * sin + ring.ys[i] * cos, ring.bits[i], ring.fill, BEAM_FONT);
+    }
+  }
+  for (const bird of BIRDS) {
+    const px = ((bird.x - t * bird.speed + 80) % 1800 + 1800) % 1800 - 80;
+    const py = bird.y + Math.sin(t * 1.2 + bird.i * 2) * 10;
+    const flap = Math.sin(t * 6 + bird.i * 1.7) * 9;
+    for (const o of bird.offsets) put(px + o.dx, py + (o.wave - o.far * flap) * bird.size, o.bit, COLORS[8], BIRD_FONT);
+  }
+  for (const row of SEA.rows) {
+    const dx = Math.sin(row.dxPhase + t) * 3;
+    for (const b of row.buckets) {
+      for (let i = 0; i < b.x.length; i++) {
+        const dy = (Math.sin(b.a1[i] - t * row.w1) + Math.sin(b.a2[i] - t * 2.2) * 0.3) * row.amp;
+        put(b.x[i] + dx, row.y + dy, b.value[i], COLORS[b.level], SEA.font);
+      }
+    }
+  }
+  const lift = swell770(SWELL_MID, t);
+  const tilt = Math.atan((swell770(SWELL_RIGHT, t) - swell770(SWELL_LEFT, t)) / 200) * 0.8;
+  const bc = Math.cos(tilt), bs = Math.sin(tilt);
+  for (let i = 0; i < BOAT_DRAW_COUNT; i++) {
+    const x = BOAT_DRAW_X[i] - BOAT_PIVOT_X, y = BOAT_DRAW_Y[i] - 755;
+    put(BOAT_PIVOT_X + x * bc - y * bs, 755 + lift + x * bs + y * bc, BOAT_DRAW_BIT[i], BOAT_DRAW_FILL[i], BOAT_FONT);
+  }
+}
+
+function drawStorm(now) {
+  if (storm.start === null) storm.start = now;
+  const passed = (now - storm.start) / 1000;
+
+  ctx.setTransform(pixelScaleX, 0, 0, pixelScaleY, 0, 0);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, BASE_W, BASE_H);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  let n = 0, lastFont = '', lastFill = '';
+  eachDigit(now / 1000, (hx, hy, bit, fill, font) => {
+    n++;
+    const a = rand(n), b = rand(n + 0.5);
+    // digits nearer the top left arrive first, like a wind sweeping across
+    const delay = (hx / BASE_W + hy / BASE_H) * 0.55 + a * 0.5;
+    const flight = STORM_SECONDS - 1.6;                   // time each digit is in the air
+    const p = Math.min(1, Math.max(0, (passed - delay) / flight));
+    if (p === 0) return;                                  // not launched yet
+
+    const ease = 1 - (1 - p) ** 3;                        // fast, then gently landing
+    const startX = -60 - a * 500, startY = -60 - b * 360;
+    const swirl = Math.sin(p * Math.PI) * (1 - p * 0.5);  // zero at both ends
+    const x = startX + (hx - startX) * ease + Math.cos(p * 9 + a * 6.28) * (60 + b * 190) * swirl;
+    const y = startY + (hy - startY) * ease + Math.sin(p * 9 + a * 6.28) * (40 + a * 150) * swirl;
+    const shown = p < 0.7 && (n + Math.floor(passed * 14)) % 7 === 0 ? (bit === '1' ? '0' : '1') : bit;
+
+    if (font !== lastFont) { lastFont = font; ctx.font = font; }
+    if (fill !== lastFill) { lastFill = fill; ctx.fillStyle = fill; }
+    ctx.fillText(shown, x, y);
+  });
+
+  // everything has landed: hand over to the normal animation
+  if (passed > STORM_SECONDS + 0.05) {
+    storm = null;
+    window.parent.__stormPlayed = true;
+  }
+}
+
 // ---- Animation loop: 30 FPS, timestamp throttled, visibility aware ----
 let rafId = 0;
 let lastFrame = -Infinity;

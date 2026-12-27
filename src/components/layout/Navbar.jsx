@@ -134,8 +134,8 @@ const Navbar = () => {
       className="fixed inset-x-0 top-0 z-50 px-3 pt-3 font-apple md:px-12"
       onKeyDown={(e) => e.key === 'Escape' && close()}
     >
-      <nav aria-label="Main" className="glass mx-auto max-w-[1184px] rounded-[30px] text-white">
-        <div className="flex h-[60px] items-center justify-between gap-3 px-4 min-[1024px]:px-8">
+      <nav aria-label="Main" className="glass mx-auto max-w-[980px] rounded-[30px] text-white">
+        <div className="flex h-[60px] items-center justify-between gap-3 px-4 min-[834px]:px-8">
           <Link
             to="/"
             onClick={close}
@@ -171,7 +171,7 @@ const Navbar = () => {
             onClick={() => setOpen(!open)}
             aria-expanded={open}
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className="grid size-11 shrink-0 place-items-center rounded-full text-(--fjord-deep-navy) active:scale-95 min-[1024px]:hidden"
+            className="grid size-11 shrink-0 place-items-center rounded-full text-(--fjord-deep-navy) active:scale-95 min-[834px]:hidden"
           >
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>

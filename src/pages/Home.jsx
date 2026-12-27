@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import BinaryOcean from '@/features/binary-ocean'
 import BinaryWhale from '@/features/binary-whale'
 import { useSlowScroll } from '@/hooks/useSlowScroll'
