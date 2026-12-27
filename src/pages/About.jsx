@@ -1,9 +1,10 @@
 import React from 'react'
 import Footer from '@/components/layout/Footer'
+import { ArrowButton } from '@/components/ui/Buttons'
 
 const About = () => {
   return (
-    <div className="min-h-screen bg-white relative">
+    <div className="min-h-svh bg-white relative">
       
       <section className="py-24 pb-12">
         <div className="max-w-7xl mx-auto px-6">
@@ -17,10 +18,7 @@ const About = () => {
                 software development, game development, and exploring the endless possibilities 
                 of technology.
               </p>
-              <a href="/contact" 
-                 className="bg-ocean-blue text-white px-6 py-3 rounded-lg font-medium transition-colors hover:bg-deep-teal">
-                Say Hi
-              </a>
+              <ArrowButton to="/contact">Say Hi Today</ArrowButton>
             </div>
           </div>
         </div>
