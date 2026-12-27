@@ -9,8 +9,8 @@ const steps = [
 ]
 
 const Journey = () => (
-  <div className="relative min-h-svh bg-white">
-    <section className="mx-auto max-w-4xl px-6 py-28">
+  <div className="relative min-h-screen bg-white">
+    <section className="mx-auto max-w-2xl px-6 py-28">
       <h2 className="mb-12 text-center text-4xl font-bold text-deep-navy md:text-5xl">My Journey</h2>
       <ol className="space-y-4">
         {steps.map((step) => (

@@ -3,7 +3,7 @@ import Footer from '@/components/layout/Footer'
 
 const Contact = () => {
   return (
-    <div className="min-h-svh bg-white relative">
+    <div className="min-h-screen bg-white relative">
       
       <section className="py-24 pb-12">
         <div className="max-w-7xl mx-auto px-6">
@@ -12,7 +12,7 @@ const Contact = () => {
               Get In Touch
             </h2>
             <p className="text-midnight/75 text-lg max-w-2xl mx-auto">
-              Have an idea? Don't let it wait. Message me today about projects or collaborations.
+              I'm always open to discussing new projects, collaborations, or just saying hi.
             </p>
           </div>
           

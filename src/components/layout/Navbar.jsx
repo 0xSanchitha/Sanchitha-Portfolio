@@ -12,7 +12,7 @@ const links = [
 ]
 
 const linkStyle = ({ isActive }) =>
-  `relative z-10 whitespace-nowrap flex min-h-9 items-center justify-center rounded-full px-4 text-[14px] font-medium transition-colors duration-200 ${
+  `relative z-10 flex min-h-9 items-center justify-center rounded-full px-4 text-[14px] font-medium transition-colors duration-200 ${
     isActive ? 'text-white' : 'text-(--fjord-deep-navy) hover:text-(--fjord-deep-teal)'
   }`
 
@@ -131,25 +131,23 @@ const Navbar = () => {
 
   return (
     <header
-      className="fixed inset-x-0 top-0 z-50 px-3 pt-3 font-apple md:px-12"
+      className="fixed inset-x-0 top-0 z-50 px-3 pt-3 font-apple"
       onKeyDown={(e) => e.key === 'Escape' && close()}
     >
-      <nav aria-label="Main" className="glass mx-auto max-w-[1184px] rounded-[30px] text-white">
-        <div className="flex h-[60px] items-center justify-between gap-3 px-4 min-[1024px]:px-8">
+      <nav aria-label="Main" className="glass mx-auto max-w-[980px] rounded-[30px] text-white">
+        <div className="flex h-[60px] items-center justify-between gap-3 px-10 min-[834px]:px-20">
           <Link
             to="/"
             onClick={close}
-            className="bebas-neue-regular flex items-center gap-2 whitespace-nowrap text-[19px] min-[420px]:text-[25px] tracking-wide text-(--fjord-ocean-blue)"
+            className="bebas-neue-regular text-[25px] tracking-wide text-(--fjord-ocean-blue)"
           >
-            {/* the logo file has empty space around it, so it is scaled up a little */}
-            <img src="/images/logo.ico" alt="" width="44" height="44" className="size-11 scale-125" />
             Sanchitha Maduranga
           </Link>
 
           {/* Desktop navigation with one shared stretch-and-settle pill */}
           <ul
             ref={trackRef}
-            className="glass-track relative hidden items-center gap-1 rounded-full p-1 min-[1024px]:flex"
+            className="glass-track relative hidden items-center gap-1 rounded-full p-1 min-[834px]:flex"
           >
             <span ref={indicatorRef} aria-hidden="true" className="glass-track-indicator" />
             {links.map((link) => (
@@ -171,7 +169,7 @@ const Navbar = () => {
             onClick={() => setOpen(!open)}
             aria-expanded={open}
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className="grid size-11 shrink-0 place-items-center rounded-full text-(--fjord-deep-navy) active:scale-95 min-[1024px]:hidden"
+            className="grid size-11 place-items-center rounded-full active:scale-95 min-[834px]:hidden"
           >
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -179,7 +177,7 @@ const Navbar = () => {
 
         {/* Phone menu */}
         {open && (
-          <ul className="grid gap-1 border-t border-white/15 p-2 min-[1024px]:hidden">
+          <ul className="grid gap-1 border-t border-white/15 p-2 min-[834px]:hidden">
             {links.map((link) => (
               <li key={link.to}>
                 <NavLink to={link.to} end={link.to === '/'} onClick={close} className={linkStyle}>

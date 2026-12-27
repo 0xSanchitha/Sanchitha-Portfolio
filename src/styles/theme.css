@@ -22,8 +22,7 @@
 }
 
 body {
-  background: var(--fjord-white);
-  color: var(--fjord-midnight);
+  background: var(--fjord-midnight);
 }
 
 /* ---------- Apple style glass header ---------- */
@@ -39,6 +38,8 @@ body {
 /* Clean white header with a subtle, professional shadow */
 .glass {
   background: rgb(255 255 255 / 0.97);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
   border: 1px solid rgb(18 42 67 / 0.08);
   box-shadow:
     0 2px 6px rgb(15 21 38 / 0.04),
@@ -101,8 +102,3 @@ body {
   font-weight: 400;
   font-style: normal;
 }
-/* ---------- Home page motion ---------- */
-@media (prefers-reduced-motion: no-preference) {
-  .bob { animation: bob 1.8s ease-in-out infinite; }
-}
-@keyframes bob { 50% { transform: translateY(4px); } }
